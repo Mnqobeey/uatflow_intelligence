@@ -30,6 +30,3 @@ Open the Streamlit URL, upload your tracker, enter the tester name, and apply th
 pytest
 ```
 
-## Data Safety
-
-Do not commit client workbooks, screenshots, generated evidence packs, logs, or local storage. The repository is configured to ignore those files by default.
