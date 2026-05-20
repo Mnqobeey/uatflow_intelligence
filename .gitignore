@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+pytest-cache-files-*/
+.venv/
+venv/
+.streamlit/secrets.toml
+*.log
+storage/
+sample_data/
+*.xlsx
+~$*.xlsx
+Sprint*/
+sprint*/
+*_User_Story_Documents/
+.sixth/
+.DS_Store
