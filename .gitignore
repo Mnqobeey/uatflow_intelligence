@@ -5,13 +5,20 @@ pytest-cache-files-*/
 .venv/
 venv/
 .streamlit/secrets.toml
-*.log
+
+# Local runtime/output folders
 storage/
-sample_data/
-*.xlsx
-~$*.xlsx
-Sprint*/
-sprint*/
-*_User_Story_Documents/
 .sixth/
+
+# Real project trackers, evidence, and generated document packs
+/Sprint[0-9]*/
+/sprint [0-9]*/
+/*_User_Story_Documents/
+/UG-Digital Revive - UAT Daily-Coverage-Tracker*.xlsx
+
+# Temporary files
+*.log
+~$*.xlsx
+~$*.docx
 .DS_Store
+desktop.ini

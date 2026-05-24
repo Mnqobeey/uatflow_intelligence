@@ -66,13 +66,13 @@ def test_tester_specific_status_overrides_generic_status():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["No Run"],
-            "Tester A": ["Pass"],
+            "Thando": ["Pass"],
             "Evidence Reference": ["proof.png"],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Pass"
 
@@ -82,13 +82,13 @@ def test_tester_specific_blank_falls_back_to_generic_status():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["Fail"],
-            "Tester A": [""],
+            "Thando": [""],
             "Evidence Reference": [""],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Fail"
 
@@ -98,12 +98,12 @@ def test_tester_specific_blank_status_stays_unknown_when_generic_blank():
         {
             "Test Case ID": ["TC_001"],
             "Status": [""],
-            "Tester A Status": [""],
+            "Thando Status": [""],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Unknown"
 
@@ -111,17 +111,17 @@ def test_tester_specific_blank_status_stays_unknown_when_generic_blank():
 def test_assignee_group_detects_nearby_status_column_for_tester():
     df = pd.DataFrame(
         {
-            "Mobile Assignee": ["Tester A", "Tester B"],
-            "Mobile Status": ["Fail", "Pass"],
-            "Mobile Comments": ["Issue observed", "Verified"],
+            "Harmony Assignee": ["Thando", "Sandeep"],
+            "Harmony Status": ["Fail", "Pass"],
+            "Harmony Comments": ["Issue observed", "Verified"],
         }
     )
 
-    fields = detect_tester_field_columns(df, "Tester A")
-    normalized = normalize_tracker(df, tester_name="Tester A")
+    fields = detect_tester_field_columns(df, "Thando")
+    normalized = normalize_tracker(df, tester_name="Thando")
 
-    assert fields["status"] == "Mobile Status"
-    assert fields["remarks"] == "Mobile Comments"
+    assert fields["status"] == "Harmony Status"
+    assert fields["remarks"] == "Harmony Comments"
     assert normalized.loc[0, "_selected_tester_status"] == "Fail"
     assert normalized["_is_assigned_to_selected_tester"].tolist() == [True, False]
 
@@ -134,7 +134,7 @@ def test_missing_evidence_only_applies_to_evidence_required_statuses():
         }
     )
 
-    normalized = normalize_tracker(df, tester_name="Tester A")
+    normalized = normalize_tracker(df, tester_name="Thando")
 
     assert normalized["_missing_evidence"].tolist() == [False, False, False, False, False, False]
     assert normalized["_evidence_state"].tolist() == [
@@ -150,15 +150,15 @@ def test_missing_evidence_only_applies_to_evidence_required_statuses():
 def test_tester_not_present_does_not_fall_back_to_all_rows():
     df = pd.DataFrame(
         {
-            "Assignee": ["Tester B", "Priya"],
+            "Assignee": ["Sandeep", "Priya"],
             "Status": ["Pass", "Fail"],
             "Test Case ID": ["TC_001", "TC_002"],
         }
     )
     mapped = apply_column_mapping(df, infer_column_mapping(list(df.columns)))
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
-    assigned = filter_assigned_cases(normalized, "Tester A")
+    assigned = filter_assigned_cases(normalized, "Thando")
 
     assert assigned.empty
     assert normalized["_is_assigned_to_selected_tester"].tolist() == [False, False]
@@ -169,18 +169,18 @@ def test_raw_values_are_preserved_after_mapping_and_normalization():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["No Run"],
-            "Tester A": ["Pass"],
+            "Thando": ["Pass"],
             "Evidence Reference": ["proof.png"],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
     assert "Status" in normalized.columns
-    assert "Tester A" in normalized.columns
+    assert "Thando" in normalized.columns
     assert normalized.loc[0, "Status"] == "No Run"
-    assert normalized.loc[0, "Tester A"] == "Pass"
+    assert normalized.loc[0, "Thando"] == "Pass"
 
 
 def test_display_test_case_id_keeps_meaningful_workbook_value():
@@ -192,7 +192,7 @@ def test_display_test_case_id_keeps_meaningful_workbook_value():
         }
     )
 
-    normalized = normalize_tracker(df, tester_name="Tester A")
+    normalized = normalize_tracker(df, tester_name="Thando")
 
     assert normalized.loc[0, "_normalized_tc_id"] == "TC_001"
     assert normalized.loc[0, "_display_tc_id"] == "TC_DR_Apply for credit card_001"
@@ -322,150 +322,42 @@ def test_apply_report_date_filter():
     assert filtered.iloc[0]["status"] == "Pass"
 
 
-def test_mobile_channel_prefers_mobile_execution_date():
+def test_harmony_channel_prefers_harmony_execution_date():
     df = normalize_tracker(
         pd.DataFrame(
             {
-                "Mobile Assignee": ["Tester A"],
-                "Mobile Status": ["Pass"],
-                "Mobile Execution Date": ["29/04/2026"],
+                "Harmony Assignee": ["Thando"],
+                "Harmony Status": ["Pass"],
+                "Harmony Execution Date": ["29/04/2026"],
                 "Android Execution Date": ["23/04/2026"],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
 
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel="Mobile")
-    fields = resolve_channel_fields(channel_df, "Mobile", "Tester A")
+    channel_df = apply_channel_context(df, tester_name="Thando", channel="Harmony")
+    fields = resolve_channel_fields(channel_df, "Harmony", "Thando")
 
-    assert fields["execution_date"] == "Mobile Execution Date"
+    assert fields["execution_date"] == "Harmony Execution Date"
     assert str(channel_df.loc[0, "_execution_day"]) == "2026-04-29"
-
-
-@pytest.mark.parametrize("channel", ["Android", "IOS", "WEB"])
-def test_channel_assignment_does_not_fallback_to_mobile_assignee(channel):
-    df = normalize_tracker(
-        pd.DataFrame(
-            {
-                "Mobile Assignee": ["Tester A"],
-                "Mobile Status": ["Pass"],
-                f"{channel} Status": ["Fail"],
-                "Test Case ID": ["TC_001"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel=channel)
-    assigned = filter_assigned_cases(channel_df, "Tester A")
-
-    assert assigned.empty
-    assert channel_df["_is_assigned_to_selected_tester"].tolist() == [False]
-    assert channel_df.attrs["field_sources"]["assignment"] == ""
-    assert "assignment column" in channel_df.attrs["tester_assignment_warning"]
-
-
-def test_channel_context_requires_same_channel_status_source():
-    df = normalize_tracker(
-        pd.DataFrame(
-            {
-                "Android Assignee": ["Tester A"],
-                "Mobile Status": ["Pass"],
-                "status": ["Fail"],
-                "Test Case ID": ["TC_001"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel="Android")
-
-    assert channel_df["_is_assigned_to_selected_tester"].tolist() == [True]
-    assert channel_df.loc[0, "_selected_tester_status"] == "Unknown"
-    assert channel_df.attrs["field_sources"]["status"] == ""
-
-
-def test_channel_context_does_not_fallback_to_other_channel_date():
-    df = normalize_tracker(
-        pd.DataFrame(
-            {
-                "Android Assignee": ["Tester A"],
-                "Android Status": ["Pass"],
-                "Mobile Execution Date": ["29/04/2026"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel="Android")
-
-    assert pd.isna(channel_df.loc[0, "_execution_day"])
-    assert channel_df.attrs["field_sources"]["date"] == ""
-    assert channel_df.attrs["selected_date_column"] is None
-
-
-def test_channel_remarks_evidence_and_defects_do_not_fallback_to_other_channels():
-    df = normalize_tracker(
-        pd.DataFrame(
-            {
-                "Mobile Assignee": ["Tester A"],
-                "Mobile Status": ["Pass"],
-                "Android Comments": ["Android comment"],
-                "WEB Evidence": ["web-proof.png"],
-                "IOS Defect": ["IOS-123"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel="Mobile")
-
-    assert channel_df.loc[0, "_selected_remarks"] == ""
-    assert channel_df.loc[0, "_selected_evidence_reference"] == ""
-    assert channel_df.loc[0, "_selected_defect_reference"] == ""
-    assert channel_df.attrs["field_sources"]["remarks"] == ""
-    assert channel_df.attrs["field_sources"]["evidence"] == ""
-    assert channel_df.attrs["field_sources"]["defect"] == ""
-
-
-def test_generic_channel_can_still_use_generic_assignment_and_status_fallback():
-    df = normalize_tracker(
-        pd.DataFrame(
-            {
-                "tester": ["Tester A", "Priya"],
-                "status": ["Pass", "Fail"],
-                "Test Case ID": ["TC_001", "TC_002"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-
-    channel_df = apply_channel_context(df, tester_name="Tester A", channel="Generic")
-    assigned = filter_assigned_cases(channel_df, "Tester A")
-
-    assert assigned["_display_tc_id"].tolist() == ["TC_001"]
-    assert assigned["_selected_tester_status"].tolist() == ["Pass"]
-    assert channel_df.attrs["field_sources"]["assignment"] == "tester"
-    assert channel_df.attrs["field_sources"]["status"] == "status"
-    assert "Generic mode" in channel_df.attrs["channel_warning"]
 
 
 def test_prepare_current_view_applies_manual_date_when_quick_range_is_all_dates():
     df = normalize_tracker(
         pd.DataFrame(
             {
-                "Assignee": ["Tester A", "Tester A"],
+                "Assignee": ["Thando", "Thando"],
                 "Status": ["Pass", "Fail"],
                 "Execution Date": ["17/04/2026", "20/04/2026"],
                 "Test Case ID": ["TC_001", "TC_002"],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
 
     scope_df, filtered_df = prepare_current_view(
         df,
-        tester_name="Tester A",
+        tester_name="Thando",
         channel="Generic",
         date_column="Execution Date",
         start_date="2026-04-20",

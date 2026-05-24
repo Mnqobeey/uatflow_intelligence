@@ -153,12 +153,13 @@ def test_daily_execution_trend_uses_unambiguous_date_labels():
 def test_chart_theme_uses_readable_axis_and_legend_colors():
     fig = build_module_bar_chart(pd.DataFrame({"module": ["Credit Card", "Credit Card"]}))
 
-    assert fig.layout.font.color == "#d7e1ee"
-    assert fig.layout.legend.font.color == "#d7e1ee"
-    assert fig.layout.xaxis.tickfont.color == "#9aa9bd"
-    assert fig.layout.yaxis.gridcolor == "rgba(154, 169, 189, 0.16)"
-    assert fig.data[0].marker.color == "#4f7ea8"
+    assert fig.layout.font.color == "#f8fafc"
+    assert fig.layout.legend.font.color == "#f8fafc"
+    assert fig.layout.xaxis.tickfont.color == "#cbd5e1"
+    assert fig.layout.yaxis.gridcolor == "rgba(203, 213, 225, 0.18)"
+    assert fig.data[0].marker.color == "#0f766e"
     assert fig.data[0].opacity == 0.88
+    assert fig.data[0].textfont.color == "#f8fafc"
 
 
 def test_user_story_chart_groups_by_feature_not_module():

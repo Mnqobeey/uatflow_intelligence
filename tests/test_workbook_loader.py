@@ -8,7 +8,7 @@ from uatflow.workbook_loader import clean_raw_dataframe
 def test_two_row_grouped_header_reconstructs_tester_columns():
     raw = pd.DataFrame(
         [
-            ["Sprint", "Module", "Scenario", "Tester A", "", "", "Tester B", "", ""],
+            ["Sprint", "Module", "Scenario", "Thando", "", "", "Sandeep", "", ""],
             ["", "", "", "Status", "Evidence", "Remarks", "Status", "Evidence", "Remarks"],
             ["Sprint 5", "Settings", "Update details", "Pass", "EVD-001", "Verified", "No Run", "", ""],
         ]
@@ -20,16 +20,16 @@ def test_two_row_grouped_header_reconstructs_tester_columns():
         "Sprint",
         "Module",
         "Scenario",
-        "Tester A Status",
-        "Tester A Evidence",
-        "Tester A Remarks",
-        "Tester B Status",
-        "Tester B Evidence",
-        "Tester B Remarks",
+        "Thando Status",
+        "Thando Evidence",
+        "Thando Remarks",
+        "Sandeep Status",
+        "Sandeep Evidence",
+        "Sandeep Remarks",
     ]
 
     mapped = apply_column_mapping(cleaned, infer_column_mapping(list(cleaned.columns)))
-    normalized = normalize_tracker(mapped, tester_name="Tester A")
+    normalized = normalize_tracker(mapped, tester_name="Thando")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Pass"
     assert bool(normalized.loc[0, "_has_workbook_evidence"]) is True

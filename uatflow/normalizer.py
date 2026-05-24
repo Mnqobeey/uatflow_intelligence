@@ -57,7 +57,7 @@ DATE_FIELD_SYNONYMS = {
         "execution date",
         "android execution date",
         "ios execution date",
-        "mobile execution date",
+        "harmony execution date",
         "executed date",
         "test date",
         "run date",
@@ -67,9 +67,9 @@ DATE_FIELD_SYNONYMS = {
     "updated_date": ["updated date", "last updated", "modified date", "last modified"],
 }
 
-CHANNELS = ["Mobile", "Android", "IOS", "WEB"]
+CHANNELS = ["Harmony", "Android", "IOS", "WEB"]
 CHANNEL_ALIASES = {
-    "Mobile": ["mobile"],
+    "Harmony": ["harmony"],
     "Android": ["android"],
     "IOS": ["ios", "iphone", "ipad"],
     "WEB": ["web"],
@@ -683,17 +683,6 @@ def _selected_text_column(df: pd.DataFrame, preferred_column: str | None, fallba
     return pd.Series(values, index=df.index)
 
 
-def _field_source_map(fields: dict[str, str | None], assignment_column: str | None) -> dict[str, str]:
-    return {
-        "assignment": clean_text(assignment_column),
-        "status": clean_text(fields.get("status")),
-        "date": clean_text(fields.get("execution_date")),
-        "remarks": clean_text(fields.get("remarks")),
-        "evidence": clean_text(fields.get("evidence")),
-        "defect": clean_text(fields.get("defect")),
-    }
-
-
 def _column_has_channel(column_name: str, channel: str) -> bool:
     if channel == GENERIC_CHANNEL:
         return not any(
@@ -864,7 +853,6 @@ def apply_channel_context(
     normalized = df.copy()
     existing_attrs = dict(getattr(df, "attrs", {}))
     selected_channel = channel if channel in CHANNELS else GENERIC_CHANNEL
-    channel_specific = selected_channel != GENERIC_CHANNEL
     fields = resolve_channel_fields(normalized, selected_channel, tester_name)
 
     status_column = fields.get("status")
@@ -875,16 +863,13 @@ def apply_channel_context(
     )
     if status_column and status_column in normalized.columns:
         selected_status = normalized[status_column].apply(normalize_status)
-        fallback_status = pd.Series(["Unknown"] * len(normalized), index=normalized.index) if channel_specific else base_status
-        normalized["_selected_tester_status"] = selected_status.where(selected_status != "Unknown", fallback_status)
-    elif channel_specific:
-        normalized["_selected_tester_status"] = pd.Series(["Unknown"] * len(normalized), index=normalized.index)
+        normalized["_selected_tester_status"] = selected_status.where(selected_status != "Unknown", base_status)
     elif "_selected_tester_status" not in normalized.columns:
         normalized["_selected_tester_status"] = base_status
 
-    evidence_candidates = [] if channel_specific else _generic_field_candidates(normalized, "evidence_reference", "evidence")
-    remarks_candidates = [] if channel_specific else _generic_field_candidates(normalized, "remarks", "remarks")
-    defect_candidates = [] if channel_specific else _generic_field_candidates(normalized, "defect_reference", "defect")
+    evidence_candidates = _generic_field_candidates(normalized, "evidence_reference", "evidence")
+    remarks_candidates = _generic_field_candidates(normalized, "remarks", "remarks")
+    defect_candidates = _generic_field_candidates(normalized, "defect_reference", "defect")
     normalized["_selected_evidence_reference"] = _selected_text_column(
         normalized, fields.get("evidence"), evidence_candidates
     )
@@ -899,10 +884,10 @@ def apply_channel_context(
         assigned = pd.Series(True, index=normalized.index)
     elif assignment_column and assignment_column in normalized.columns:
         assigned = _tester_match_mask(normalized[assignment_column], tester_name or "")
-    elif not channel_specific and "tester" in normalized.columns:
+    elif "tester" in normalized.columns:
         assigned = _tester_match_mask(normalized["tester"], tester_name or "")
         assignment_column = "tester"
-    elif not channel_specific and "_is_assigned_to_selected_tester" in normalized.columns:
+    elif "_is_assigned_to_selected_tester" in normalized.columns:
         assigned = normalized["_is_assigned_to_selected_tester"].fillna(False).astype(bool)
     else:
         assigned = pd.Series(False, index=normalized.index)
@@ -912,40 +897,17 @@ def apply_channel_context(
     normalized.attrs["selected_channel"] = selected_channel
     normalized.attrs["channel_fields"] = fields
     normalized.attrs["tester_assignment_column"] = assignment_column
-    normalized.attrs["field_sources"] = _field_source_map(fields, assignment_column)
-    if selected_channel == GENERIC_CHANNEL:
-        normalized.attrs["channel_warning"] = "Generic mode may combine non-channel-specific columns."
-    else:
-        normalized.attrs["channel_warning"] = ""
     if not assigned.any() and not is_blank(tester_name):
-        if channel_specific and not assignment_column:
-            normalized.attrs["tester_assignment_warning"] = (
-                f"No {selected_channel} assignment column could prove rows for tester: {clean_text(tester_name)}."
-            )
-        else:
-            normalized.attrs["tester_assignment_warning"] = (
-                f"No {selected_channel} assignment matched tester: {clean_text(tester_name)}."
-            )
+        normalized.attrs["tester_assignment_warning"] = (
+            f"No {selected_channel} assignment/status column could prove rows for tester: {clean_text(tester_name)}."
+        )
     else:
         normalized.attrs["tester_assignment_warning"] = ""
 
-    if channel_specific and not fields.get("execution_date"):
-        normalized["_execution_date"] = pd.Series(pd.NaT, index=normalized.index, dtype="datetime64[ns]")
-        normalized["_execution_day"] = normalized["_execution_date"].dt.date
-        normalized["_execution_week"] = normalized["_execution_date"].dt.strftime("%G-W%V")
-        normalized["_execution_month"] = normalized["_execution_date"].dt.strftime("%Y-%m")
-        normalized.attrs["date_columns"] = {}
-        normalized.attrs["selected_date_column"] = None
-    else:
-        normalized = add_date_helper_columns(normalized, fields.get("execution_date"))
+    normalized = add_date_helper_columns(normalized, fields.get("execution_date"))
     normalized.attrs["selected_channel"] = selected_channel
     normalized.attrs["channel_fields"] = fields
     normalized.attrs["tester_assignment_column"] = assignment_column
-    normalized.attrs["field_sources"] = _field_source_map(fields, assignment_column)
-    if selected_channel == GENERIC_CHANNEL:
-        normalized.attrs["channel_warning"] = "Generic mode may combine non-channel-specific columns."
-    else:
-        normalized.attrs["channel_warning"] = ""
     return _reset_evidence_state(normalized)
 
 

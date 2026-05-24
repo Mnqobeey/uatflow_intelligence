@@ -27,12 +27,12 @@ from uatflow.utils import clean_text, is_blank
 
 CHART_FILTER_KEY = "active_chart_filter"
 CHART_HEIGHT = 310
-CHART_TEXT_COLOR = "#d7e1ee"
-CHART_MUTED_COLOR = "#9aa9bd"
-CHART_GRID_COLOR = "rgba(154, 169, 189, 0.16)"
-CHART_AXIS_COLOR = "rgba(154, 169, 189, 0.30)"
-CHART_MODULE_COLOR = "#4f7ea8"
-CHART_SPRINT_COLOR = "#71839a"
+CHART_TEXT_COLOR = "#f8fafc"
+CHART_MUTED_COLOR = "#cbd5e1"
+CHART_GRID_COLOR = "rgba(203, 213, 225, 0.18)"
+CHART_AXIS_COLOR = "rgba(203, 213, 225, 0.32)"
+CHART_MODULE_COLOR = "#0f766e"
+CHART_SPRINT_COLOR = "#475569"
 CHART_BAR_OPACITY = 0.88
 
 ACCENT_COLORS = {
@@ -41,7 +41,7 @@ ACCENT_COLORS = {
     "danger": "#dc2626",
     "warning": "#f97316",
     "purple": "#7c3aed",
-    "info": "#4f7ea8",
+    "info": "#0f766e",
 }
 
 CHART_STATUS_COLOR_MAP = {
@@ -62,58 +62,58 @@ def inject_design_system_css() -> None:
         """
         <style>
         :root {
-            --uat-bg: #f4f7fb;
-            --uat-surface: #ffffff;
-            --uat-surface-soft: #f8fafc;
-            --uat-border: #dbe3ef;
-            --uat-text: #0f172a;
-            --uat-muted: #64748b;
-            --uat-primary: #2563eb;
-            --uat-primary-soft: #dbeafe;
+            --uat-bg: #0f1419;
+            --uat-surface: #171d23;
+            --uat-surface-soft: #202832;
+            --uat-border: #2e3844;
+            --uat-text: #f8fafc;
+            --uat-muted: #a8b4c4;
+            --uat-primary: #0f766e;
+            --uat-primary-soft: rgba(20, 184, 166, 0.20);
             --uat-success: #16a34a;
             --uat-danger: #dc2626;
             --uat-warning: #f97316;
             --uat-info: #2563eb;
             --uat-purple: #7c3aed;
             --uat-slate: #64748b;
-            --uat-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
-            --uat-radius: 14px;
-            --uat-control-bg: #ffffff;
-            --uat-control-text: #0f172a;
-            --uat-sidebar-bg: #111827;
-            --uat-sidebar-surface: rgba(255, 255, 255, 0.06);
-            --uat-sidebar-border: rgba(255, 255, 255, 0.12);
+            --uat-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+            --uat-radius: 8px;
+            --uat-control-bg: #202832;
+            --uat-control-text: #f8fafc;
+            --uat-sidebar-bg: #0f1419;
+            --uat-sidebar-surface: #171d23;
+            --uat-sidebar-border: #2e3844;
             --uat-sidebar-text: #f8fafc;
-            --uat-sidebar-muted: #cbd5e1;
+            --uat-sidebar-muted: #a8b4c4;
         }
         @media (prefers-color-scheme: dark) {
             :root {
-                --uat-bg: #0b1120;
-                --uat-surface: #111827;
-                --uat-surface-soft: #172033;
-                --uat-border: #263244;
+                --uat-bg: #0f1419;
+                --uat-surface: #171d23;
+                --uat-surface-soft: #202832;
+                --uat-border: #2e3844;
                 --uat-text: #f8fafc;
                 --uat-muted: #a8b4c4;
-                --uat-primary-soft: rgba(37, 99, 235, 0.22);
-                --uat-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
-                --uat-control-bg: #172033;
+                --uat-primary-soft: rgba(20, 184, 166, 0.20);
+                --uat-shadow: 0 14px 32px rgba(0, 0, 0, 0.26);
+                --uat-control-bg: #202832;
                 --uat-control-text: #f8fafc;
-                --uat-sidebar-bg: #0b1120;
-                --uat-sidebar-surface: #111827;
-                --uat-sidebar-border: #263244;
+                --uat-sidebar-bg: #0f1419;
+                --uat-sidebar-surface: #171d23;
+                --uat-sidebar-border: #2e3844;
                 --uat-sidebar-text: #f8fafc;
                 --uat-sidebar-muted: #a8b4c4;
             }
         }
         .stApp {
-            background:
-                radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 32rem),
-                var(--uat-bg);
+            background: var(--uat-bg);
             color: var(--uat-text);
         }
         header[data-testid="stHeader"] {
             background: transparent !important;
-            height: 2.4rem !important;
+            height: 0 !important;
+            min-height: 0 !important;
+            pointer-events: none !important;
         }
         header[data-testid="stHeader"] * {
             visibility: visible !important;
@@ -123,7 +123,7 @@ def inject_design_system_css() -> None:
             background: rgba(15, 23, 42, 0.84) !important;
             border: 1px solid var(--uat-border) !important;
             color: var(--uat-text) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             box-shadow: var(--uat-shadow);
         }
         header[data-testid="stHeader"] svg,
@@ -137,8 +137,12 @@ def inject_design_system_css() -> None:
             opacity: 1 !important;
             z-index: 999999 !important;
         }
-        .stDeployButton {
+        div[data-testid="stToolbar"],
+        div[data-testid="stDecoration"],
+        .stDeployButton,
+        button[title="Deploy"] {
             display: none !important;
+            visibility: hidden !important;
         }
         .block-container {
             max-width: 1380px;
@@ -150,7 +154,7 @@ def inject_design_system_css() -> None:
         }
 
         section[data-testid="stSidebar"] {
-            background: linear-gradient(180deg, var(--uat-sidebar-bg), #0f172a);
+            background: var(--uat-sidebar-bg);
             border-right: 1px solid var(--uat-sidebar-border);
         }
         section[data-testid="stSidebar"] .block-container {
@@ -172,6 +176,36 @@ def inject_design_system_css() -> None:
             margin: 0.85rem 0;
             border-color: var(--uat-sidebar-border);
         }
+        .uat-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            padding: 0.2rem 0 0.45rem;
+        }
+        .uat-brand-mark {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 8px;
+            background: var(--uat-primary);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 840;
+        }
+        .uat-brand-name {
+            color: var(--uat-sidebar-text);
+            font-size: 1rem;
+            font-weight: 840;
+            line-height: 1.05;
+        }
+        .uat-brand-subtitle {
+            color: var(--uat-sidebar-muted);
+            font-size: 0.72rem;
+            font-weight: 680;
+            margin-top: 0.12rem;
+        }
         .uat-sidebar-section {
             color: var(--uat-sidebar-muted);
             font-size: 0.72rem;
@@ -184,7 +218,7 @@ def inject_design_system_css() -> None:
         .uat-sidebar-upload-summary {
             background: var(--uat-sidebar-surface);
             border: 1px solid var(--uat-sidebar-border);
-            border-radius: 12px;
+            border-radius: 8px;
             color: var(--uat-sidebar-muted);
             padding: 0.65rem 0.7rem;
             font-size: 0.8rem;
@@ -200,7 +234,7 @@ def inject_design_system_css() -> None:
         section[data-testid="stSidebar"] div[data-baseweb="select"] > div {
             background: rgba(255, 255, 255, 0.08) !important;
             border: 1px solid var(--uat-sidebar-border) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             color: var(--uat-sidebar-text) !important;
             min-height: 2.35rem;
             box-shadow: none !important;
@@ -216,20 +250,20 @@ def inject_design_system_css() -> None:
         section[data-testid="stSidebar"] [data-testid="stFileUploader"] {
             background: var(--uat-sidebar-surface);
             border: 1px solid var(--uat-sidebar-border);
-            border-radius: 14px;
+            border-radius: 8px;
             padding: 0.75rem;
             margin-top: 0.35rem;
         }
         section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {
             background: rgba(255, 255, 255, 0.05);
             border: 1px dashed rgba(255, 255, 255, 0.25);
-            border-radius: 12px;
+            border-radius: 8px;
             color: var(--uat-sidebar-text);
         }
         section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] {
             background: rgba(255, 255, 255, 0.08) !important;
             border: 1px solid var(--uat-sidebar-border) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             color: var(--uat-sidebar-text) !important;
         }
         section[data-testid="stSidebar"] [data-testid="stFileUploaderFile"] div,
@@ -247,13 +281,13 @@ def inject_design_system_css() -> None:
             background: rgba(255, 255, 255, 0.09) !important;
             border: 1px solid var(--uat-sidebar-border) !important;
             color: var(--uat-sidebar-text) !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
             font-weight: 680 !important;
         }
         section[data-testid="stSidebar"] [data-testid="stExpander"] {
             background: var(--uat-sidebar-surface);
             border: 1px solid var(--uat-sidebar-border);
-            border-radius: 12px;
+            border-radius: 8px;
             overflow: hidden;
             margin-top: 0.45rem;
         }
@@ -270,10 +304,10 @@ def inject_design_system_css() -> None:
         }
 
         .uat-page-header {
-            margin: 0 0 0.75rem;
+            margin: 0 0 0.65rem;
         }
         .uat-page-title {
-            font-size: 1.75rem;
+            font-size: 1.65rem;
             line-height: 1.15;
             font-weight: 820;
             color: var(--uat-text);
@@ -296,8 +330,12 @@ def inject_design_system_css() -> None:
             box-shadow: var(--uat-shadow);
         }
         .uat-scope-card {
-            padding: 0.85rem 1rem;
-            margin: 0.5rem 0 0.8rem;
+            padding: 0.75rem 0;
+            margin: 0.15rem 0 0.75rem;
+            background: transparent;
+            border-width: 0 0 1px;
+            border-radius: 0;
+            box-shadow: none;
         }
         .uat-scope-grid {
             display: grid;
@@ -522,7 +560,7 @@ def inject_design_system_css() -> None:
             color: var(--uat-muted);
             background: var(--uat-surface);
             border: 1px solid var(--uat-border);
-            border-radius: 12px;
+            border-radius: 8px;
             padding: 0.62rem 0.7rem;
         }
         .uat-step span {
@@ -551,11 +589,11 @@ def inject_design_system_css() -> None:
             background: var(--uat-surface-soft);
             padding: 0.3rem;
             border: 1px solid var(--uat-border);
-            border-radius: 12px;
+            border-radius: 8px;
             margin-bottom: 0.75rem;
         }
         .stTabs [data-baseweb="tab"] {
-            border-radius: 9px;
+            border-radius: 6px;
             padding: 0.48rem 0.85rem;
             font-weight: 720;
             color: var(--uat-muted);
@@ -571,13 +609,13 @@ def inject_design_system_css() -> None:
             background: var(--uat-surface-soft);
             padding: 0.3rem;
             border: 1px solid var(--uat-border);
-            border-radius: 12px;
+            border-radius: 8px;
             margin-bottom: 0.75rem;
         }
         [data-testid="stRadio"] label {
             min-width: 7.5rem;
             min-height: 2.15rem;
-            border-radius: 9px;
+            border-radius: 6px;
             padding: 0.48rem 0.85rem;
             cursor: pointer;
             justify-content: center;
@@ -588,7 +626,7 @@ def inject_design_system_css() -> None:
         }
         div.stButton > button,
         div.stDownloadButton > button {
-            border-radius: 10px;
+            border-radius: 8px;
             border: 1px solid var(--uat-border);
             background: var(--uat-surface);
             color: var(--uat-text);
@@ -599,7 +637,7 @@ def inject_design_system_css() -> None:
         div.stDownloadButton > button:hover {
             border-color: var(--uat-primary);
             color: var(--uat-primary);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.14);
+            box-shadow: 0 8px 20px rgba(15, 118, 110, 0.14);
         }
         div[data-testid="stDataFrame"] {
             border: 1px solid var(--uat-border);
@@ -1127,7 +1165,7 @@ def build_status_bar(counts: dict[str, int]) -> go.Figure:
                 customdata=data["Status"],
                 text=data["Cases"],
                 textposition="outside",
-                textfont=dict(color=CHART_MUTED_COLOR, size=11),
+                textfont=dict(color=CHART_TEXT_COLOR, size=11),
                 width=[0.46] * len(data),
                 hovertemplate="%{x}: %{y} cases<extra></extra>",
             )
@@ -1150,7 +1188,7 @@ def _bar_from_dataframe(data: pd.DataFrame, color: str) -> go.Figure:
                 customdata=data["filter_value"],
                 text=data["Cases"],
                 textposition="outside",
-                textfont=dict(color=CHART_MUTED_COLOR, size=11),
+                textfont=dict(color=CHART_TEXT_COLOR, size=11),
                 width=[bar_width] * len(data),
                 hovertemplate="%{x}: %{y} cases<extra></extra>",
             )

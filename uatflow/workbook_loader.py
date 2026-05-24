@@ -31,14 +31,14 @@ HEADER_KEYWORDS = [
     "assignee",
     "assigned",
     "owner",
-    "testera",
-    "testerd",
-    "testerc",
-    "testerb",
-    "testere",
+    "thando",
+    "letho",
+    "anusha",
+    "sandeep",
+    "rajshekhar",
 ]
 
-GROUP_HEADER_NAMES = {"testera", "testerd", "testerc", "testerb", "testere", "testerc", "mobile", "android", "ios", "web"}
+GROUP_HEADER_NAMES = {"thando", "letho", "anusha", "sandeep", "rajshekhar", "anusha", "harmony", "android", "ios", "web"}
 SUBHEADER_TERMS = {
     "status",
     "evidence",

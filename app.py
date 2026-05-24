@@ -24,12 +24,12 @@ from uatflow.evidence_pack import (
     refresh_evidence_pack_review,
 )
 from uatflow.metrics import (
+    calculate_progress_metrics,
     calculate_status_counts,
     calculate_summary_metrics,
     find_blocked_without_remarks,
 )
 from uatflow.normalizer import (
-    GENERIC_CHANNEL,
     add_date_helper_columns,
     apply_channel_context,
     detect_available_channels,
@@ -77,6 +77,7 @@ from uatflow.ui import (
     render_kpi_cards,
     render_kpi_grid,
     render_page_header,
+    render_progress_cards,
     render_sidebar_section,
     set_chart_filter,
     status_count_dataframe,
@@ -127,7 +128,7 @@ def _infer_country_code(*values: object) -> str:
         match = re.search(r"(?:^|[^A-Za-z])([A-Z]{2})(?:[-_ ]|$)", text.upper())
         if match:
             return match.group(1)
-    return "NA"
+    return "UG"
 
 
 def _sprint_label(sprint_number: int | None, selected_sheet: str) -> str:
@@ -298,33 +299,6 @@ def _safe_date_range(
     return start, end
 
 
-def _source_label(value: object) -> str:
-    return clean_text(value) or "-"
-
-
-def _render_trust_diagnostics(df: pd.DataFrame) -> None:
-    sources = getattr(df, "attrs", {}).get("field_sources", {})
-    if not isinstance(sources, dict) or not sources:
-        return
-
-    st.sidebar.caption(
-        "Sources: "
-        f"Assignment={_source_label(sources.get('assignment'))}; "
-        f"Status={_source_label(sources.get('status'))}; "
-        f"Date={_source_label(sources.get('date'))}"
-    )
-    st.sidebar.caption(
-        "Fields: "
-        f"Remarks={_source_label(sources.get('remarks'))}; "
-        f"Evidence={_source_label(sources.get('evidence'))}; "
-        f"Defect={_source_label(sources.get('defect'))}"
-    )
-    if clean_text(getattr(df, "attrs", {}).get("selected_channel")) == GENERIC_CHANNEL:
-        warning = clean_text(getattr(df, "attrs", {}).get("channel_warning"))
-        if warning:
-            st.sidebar.caption(warning)
-
-
 def _frontend_date_label(value: date) -> str:
     return value.strftime(FRONTEND_DATE_FORMAT).lstrip("0")
 
@@ -441,7 +415,18 @@ def _evidence_status_style(value: object) -> str:
 
 
 render_sidebar_section("Brand")
-st.sidebar.title("uatflow")
+st.sidebar.markdown(
+    """
+    <div class="uat-brand">
+        <div class="uat-brand-mark">U</div>
+        <div>
+            <div class="uat-brand-name">UATFlow</div>
+            <div class="uat-brand-subtitle">Intelligence</div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 render_sidebar_section("Workbook")
 sidebar_workbook = st.sidebar.file_uploader(
@@ -490,7 +475,7 @@ try:
     with st.sidebar.form(key=f"scope-filter-form-{workbook_scope_key}"):
         pending_tester_name = st.text_input(
             "Tester name",
-            value=clean_text(st.session_state.get("scope_filter_tester", "Tester A")) or "Tester A",
+            value=clean_text(st.session_state.get("scope_filter_tester", "Thando")) or "Thando",
         )
         candidate_sheets = _rank_candidate_sheets_for_tester(sheets, pending_tester_name)
         pending_selected_sheet = st.selectbox(
@@ -537,11 +522,8 @@ try:
             index=_option_index(pending_status_options, st.session_state.get("scope_filter_status")),
         )
 
+        pending_date_columns = detect_date_columns(pending_assigned_df)
         pending_channel_fields = resolve_channel_fields(pending_channel_df, pending_channel_filter, pending_tester_name)
-        if pending_channel_filter == GENERIC_CHANNEL:
-            pending_date_columns = detect_date_columns(pending_assigned_df)
-        else:
-            pending_date_columns = {}
         if pending_channel_fields.get("execution_date"):
             pending_date_columns["execution_date"] = str(pending_channel_fields["execution_date"])
         pending_selected_date_column = _preferred_date_column(pending_date_columns) if pending_date_columns else None
@@ -600,7 +582,7 @@ try:
             clear_chart_filter()
             st.rerun()
 
-    tester_name = clean_text(st.session_state.get("scope_filter_tester", pending_tester_name)) or "Tester A"
+    tester_name = clean_text(st.session_state.get("scope_filter_tester", pending_tester_name)) or "Thando"
     selected_sheet = clean_text(st.session_state.get("scope_filter_sheet", pending_selected_sheet)) or pending_selected_sheet
     if selected_sheet not in sheets:
         selected_sheet = pending_selected_sheet
@@ -646,11 +628,8 @@ status_filter = clean_text(st.session_state.get("scope_filter_status", "All"))
 if status_filter not in ["All"] + CANONICAL_STATUSES:
     status_filter = "All"
 
+date_columns = detect_date_columns(assigned_df)
 channel_fields = resolve_channel_fields(channel_df, channel_filter, tester_name)
-if channel_filter == GENERIC_CHANNEL:
-    date_columns = detect_date_columns(assigned_df)
-else:
-    date_columns = {}
 if channel_fields.get("execution_date"):
     date_columns["execution_date"] = str(channel_fields["execution_date"])
 selected_date_column: str | None = None
@@ -690,10 +669,7 @@ scope_df, filtered_df = prepare_current_view(
     chart_filter=active_chart_filter,
 )
 has_execution_data = has_meaningful_tracker_data(filtered_df)
-evidence_pack_match_df = assigned_df.copy()
-has_evidence_pack_data = has_tracker_identifiers(evidence_pack_match_df)
-
-_render_trust_diagnostics(channel_df)
+has_evidence_pack_data = has_tracker_identifiers(filtered_df)
 
 render_sidebar_section("Evidence")
 evidence_files = st.sidebar.file_uploader(
@@ -710,19 +686,19 @@ if available_evidence_files:
     st.sidebar.caption(f"{len(available_evidence_files)} evidence file(s) available")
 
 evidence_audit_df = match_evidence_files(available_evidence_files, filtered_df, tester_name=tester_name)
-evidence_pack_audit_df = match_evidence_files(available_evidence_files, evidence_pack_match_df, tester_name=tester_name)
 filtered_df = apply_evidence_matches(filtered_df, evidence_audit_df, evidence_checked=bool(available_evidence_files))
 blocked_without_remarks_df = find_blocked_without_remarks(filtered_df)
 summary_metrics = calculate_summary_metrics(filtered_df)
+progress_metrics = calculate_progress_metrics(filtered_df)
 
 if (
     has_evidence_pack_data
     and available_evidence_files
-    and not evidence_pack_audit_df.empty
-    and int((evidence_pack_audit_df["match_status"] == "Matched").sum()) == 0
+    and not evidence_audit_df.empty
+    and int((evidence_audit_df["match_status"] == "Matched").sum()) == 0
 ):
     render_info_banner(
-        "Evidence uploaded, but none matched the selected sheet, tester, and channel scope. Check filename test case IDs."
+        "Evidence uploaded, but none matched the selected workbook view. Check selected sheet, tester, and filename test case IDs."
     )
 
 current_page = st.radio(
@@ -734,7 +710,7 @@ current_page = st.radio(
 )
 
 if current_page == "Dashboard":
-    render_page_header("Dashboard")
+    render_page_header("Dashboard", date_scope)
     if active_chart_filter:
         render_filter_chip(active_chart_filter.get("label", "Filter"), active_chart_filter.get("value", ""))
         if st.button("Clear chart filter", key="clear-chart-filter", type="secondary"):
@@ -756,6 +732,7 @@ if current_page == "Dashboard":
             "i",
         )
     else:
+        render_progress_cards(progress_metrics)
         render_kpi_cards(summary_metrics)
 
         status_counts = calculate_status_counts(filtered_df)
@@ -881,7 +858,7 @@ if current_page == "Dashboard":
             _render_case_table(visible_df, debug=debug_mode)
 
 if current_page == "My Test Cases":
-    render_page_header("My Test Cases")
+    render_page_header("My Test Cases", date_scope)
     if filtered_df.empty:
         render_empty_state("No records match the current filters.", "Adjust the sidebar filters to view assigned cases.", "i")
     else:
@@ -908,7 +885,7 @@ if current_page == "My Test Cases":
         _render_case_table(my_visible_df, debug=debug_mode)
 
 if current_page == "Evidence Pack":
-    render_page_header("Evidence Pack")
+    render_page_header("Evidence Pack", date_scope)
     if not has_evidence_pack_data:
         render_empty_state(
             "Evidence matching is unavailable for this sheet.",
@@ -917,7 +894,7 @@ if current_page == "Evidence Pack":
         )
     else:
         sprint_context = selected_sheet
-        sprint_number = infer_sprint_number(evidence_pack_match_df, sprint_context, selected_sheet)
+        sprint_number = infer_sprint_number(filtered_df, sprint_context, selected_sheet)
         inferred_country = _infer_country_code(uploaded_workbook.name, selected_sheet)
         country_default = clean_text(st.session_state.get("evidence_pack_country")) or inferred_country
 
@@ -949,18 +926,18 @@ if current_page == "Evidence Pack":
         if not pack_files:
             render_empty_state("No evidence files uploaded yet.", "Upload evidence files.", "i")
         else:
-                initial_review = build_evidence_pack_review(
-                    pack_files,
-                    evidence_pack_match_df,
-                    sprint_context,
-                    selected_sheet,
-                )
+                initial_review = build_evidence_pack_review(pack_files, filtered_df, sprint_context, selected_sheet)
                 file_signature = "|".join(
                     [
                         uploaded_workbook.name,
                         selected_sheet,
                         tester_name,
                         channel_filter,
+                        module_filter,
+                        user_story_filter,
+                        status_filter,
+                        clean_text(start_date),
+                        clean_text(end_date),
                         *[getattr(file, "name", str(file)) for file in pack_files],
                     ]
                 )
@@ -983,12 +960,12 @@ if current_page == "Evidence Pack":
                 )
 
                 workbook_options = [""]
-                if not evidence_pack_match_df.empty:
+                if not filtered_df.empty:
                     workbook_options.extend(
                         sorted(
                             {
                                 clean_text(row.get("_display_tc_id")) or clean_text(row.get("_normalized_tc_id"))
-                                for _index, row in evidence_pack_match_df.iterrows()
+                                for _index, row in filtered_df.iterrows()
                                 if clean_text(row.get("_display_tc_id")) or clean_text(row.get("_normalized_tc_id"))
                             }
                         )
@@ -1029,7 +1006,7 @@ if current_page == "Evidence Pack":
                     ],
                 )
                 edited_review["_file_index"] = range(len(edited_review))
-                edited_review = refresh_evidence_pack_review(edited_review, evidence_pack_match_df, review_editor_df)
+                edited_review = refresh_evidence_pack_review(edited_review, filtered_df, review_editor_df)
                 st.session_state[review_state_key] = edited_review
 
                 include_unmatched = st.checkbox("Include unmatched files in /Unmatched folder", value=False)
@@ -1077,7 +1054,7 @@ if current_page == "Evidence Pack":
                         "country": evidence_country,
                         "device": evidence_device,
                         "build_number": evidence_build_number,
-                        "project_folder": "UAT Evidence Pack",
+                        "project_folder": "Digital Revive Mobile UAT",
                         "sprint": sprint_context,
                         "sheet_name": selected_sheet,
                         "scope": f"{selected_sheet} | {structured_export_scope} | {date_scope}",

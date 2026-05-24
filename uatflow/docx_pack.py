@@ -107,7 +107,7 @@ def build_evidence_pack_docx(
     style.font.size = Pt(10)
 
     _add_metadata_line(document, "Tester", metadata.get("tester_name"))
-    _add_metadata_line(document, "Country", metadata.get("country", "NA"))
+    _add_metadata_line(document, "Country", metadata.get("country", "UG"))
     _add_metadata_line(document, "Device", metadata.get("device"))
     _add_metadata_line(document, "Scope", metadata.get("scope"))
     document.add_paragraph()
@@ -135,7 +135,7 @@ def build_evidence_pack_docx(
             current_tc_id = tc_id
 
         item = dict(row)
-        item.setdefault("Country", metadata.get("country", "NA"))
+        item.setdefault("Country", metadata.get("country", "UG"))
         item.setdefault("User Details", metadata.get("tester_name", ""))
         item.setdefault("Device", metadata.get("device", ""))
         item.setdefault("Remarks", metadata.get("remarks", ""))

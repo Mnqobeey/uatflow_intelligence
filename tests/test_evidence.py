@@ -33,10 +33,10 @@ def test_matches_evidence_file_to_tracker_test_case():
                 "evidence_reference": [""],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
 
-    audit = match_evidence_files(["Sprint5_TC_064_pass.png"], df, tester_name="Tester A")
+    audit = match_evidence_files(["Sprint5_TC_064_pass.png"], df, tester_name="Thando")
 
     assert audit.loc[0, "match_status"] == "Matched"
     assert audit.loc[0, "match_type"] == "Sprint + number"
@@ -53,10 +53,10 @@ def test_matches_numbered_evidence_file_to_unique_tracker_case():
                 "evidence_reference": [""],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
 
-    audit = match_evidence_files(["evidence 9.jpg"], df, tester_name="Tester A")
+    audit = match_evidence_files(["evidence 9.jpg"], df, tester_name="Thando")
 
     assert audit.loc[0, "match_status"] == "Matched"
     assert audit.loc[0, "match_type"] == "Sprint + number"
@@ -73,9 +73,9 @@ def test_uploaded_evidence_matches_update_evidence_metrics():
                 "evidence_reference": [""],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
-    audit = match_evidence_files(["Sprint5_TC_064_pass.png"], df, tester_name="Tester A")
+    audit = match_evidence_files(["Sprint5_TC_064_pass.png"], df, tester_name="Thando")
 
     updated = apply_evidence_matches(df, audit)
     progress = calculate_progress_metrics(updated)
@@ -99,9 +99,9 @@ def test_numbered_evidence_copy_suffix_is_additional_evidence_for_same_case():
                 "evidence_reference": [""],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
-    audit = match_evidence_files(["evidence 9.jpg", "evidence 9(1).jpg"], df, tester_name="Tester A")
+    audit = match_evidence_files(["evidence 9.jpg", "evidence 9(1).jpg"], df, tester_name="Thando")
 
     updated = apply_evidence_matches(df, audit, evidence_checked=True)
     progress = calculate_progress_metrics(updated)

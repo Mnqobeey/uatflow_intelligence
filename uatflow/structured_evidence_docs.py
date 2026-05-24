@@ -179,7 +179,7 @@ def _path_segment(value: Any, fallback: str) -> str:
 
 
 def _country_segment(value: Any) -> str:
-    return _path_segment(clean_text(value).upper(), "NA")
+    return _path_segment(clean_text(value).upper(), "UG")
 
 
 def _device_segment(value: Any) -> str:
@@ -243,7 +243,7 @@ def _selected_sprint_number(metadata: dict[str, Any], tracker_df: pd.DataFrame) 
 
 
 def _business_folder_path(metadata: dict[str, Any], tracker_df: pd.DataFrame, review_df: pd.DataFrame) -> str:
-    project = _path_segment(metadata.get("project_folder") or metadata.get("project") or "UAT Evidence Pack", "UAT")
+    project = _path_segment(metadata.get("project_folder") or metadata.get("project") or "Digital Revive Mobile UAT", "UAT")
     country = _country_segment(metadata.get("country"))
     device = _device_segment(metadata.get("device") or metadata.get("channel"))
     work_package = _path_segment(_infer_work_package(metadata, tracker_df, review_df), "WP")
@@ -566,7 +566,7 @@ def _add_metadata_table(document: Document, row: pd.Series, output_tc_id: str, m
     rows = [
         ("Epic", _module_name(row)),
         ("Test Case ID", output_tc_id or "-"),
-        ("Country", metadata.get("country", "NA")),
+        ("Country", metadata.get("country", "UG")),
         ("User Details", metadata.get("tester_name", "")),
         ("Device", metadata.get("device", "")),
         ("Build Number", metadata.get("build_number", "")),

@@ -79,15 +79,15 @@ def test_builds_clean_user_story_evidence_folder_by_feature():
             FakeUpload("Sprint3-TC-095_EVD-02.jpg"),
             FakeUpload("TC_DR_Change language_001_EVD-01.jpg"),
         ],
-        metadata={"tester_name": "Tester A", "country": "NA", "device": "Mobile", "build_number": "1.0 H58"},
+        metadata={"tester_name": "Thando", "country": "UG", "device": "Harmony", "build_number": "1.0 H58"},
         generated_at=datetime(2026, 5, 8, 10, 48, 15),
     )
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
-        apply_docx = "generated_20260508_104815/UAT Evidence Pack/NA/Mobile/WP-3/Apply for credit card.docx"
-        change_docx = "generated_20260508_104815/UAT Evidence Pack/NA/Mobile/WP-3/Change language.docx"
-        logout_docx = "generated_20260508_104815/UAT Evidence Pack/NA/Mobile/WP-3/Logout & feedback.docx"
+        apply_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Apply for credit card.docx"
+        change_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Change language.docx"
+        logout_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Logout & feedback.docx"
         assert apply_docx in names
         assert change_docx in names
         assert logout_docx not in names
@@ -104,9 +104,9 @@ def test_builds_clean_user_story_evidence_folder_by_feature():
     assert table_row_counts == [6]
     assert "Epic\nCredit Card" in table_text
     assert "Test Case ID\nSprint3-TC-095" in table_text
-    assert "Country\nNA" in table_text
-    assert "User Details\nTester A" in table_text
-    assert "Device\nMobile" in table_text
+    assert "Country\nUG" in table_text
+    assert "User Details\nThando" in table_text
+    assert "Device\nHarmony" in table_text
     assert "Build Number\n1.0 H58" in table_text
 
 
@@ -126,15 +126,15 @@ def test_include_rows_without_screenshots_mode_adds_empty_sections():
         pd.DataFrame(),
         tracker,
         [],
-        metadata={"country": "NA", "device": "Mobile", "sprint": "Sprint 5"},
+        metadata={"country": "UG", "device": "Harmony", "sprint": "Sprint 5"},
         generated_at=datetime(2026, 5, 8, 10, 48, 15),
         document_mode=DOCUMENT_MODE_INCLUDE_EMPTY,
     )
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
-        assert "generated_20260508_104815/UAT Evidence Pack/NA/Mobile/WP-5/Change language.docx" in names
-        assert "generated_20260508_104815/UAT Evidence Pack/NA/Mobile/WP-5/Logout & feedback.docx" in names
+        assert "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-5/Change language.docx" in names
+        assert "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-5/Logout & feedback.docx" in names
         assert not any(name.endswith(".csv") for name in names)
 
 
@@ -198,8 +198,8 @@ def test_zip_contains_only_matched_user_story_documents_without_csv_audits():
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
         assert not any(name.endswith(".csv") for name in names)
-        change_docx = "generated_20260508_104815/UAT Evidence Pack/NA/Unspecified Device/WP-3/Change language.docx"
-        apply_docx = "generated_20260508_104815/UAT Evidence Pack/NA/Unspecified Device/WP-3/Apply for credit card.docx"
+        change_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Unspecified Device/WP-3/Change language.docx"
+        apply_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Unspecified Device/WP-3/Apply for credit card.docx"
         assert change_docx in names
         assert apply_docx in names
         change_text = _doc_text(Document(BytesIO(archive.read(change_docx))))
@@ -239,7 +239,7 @@ def test_structured_export_ignores_cross_sprint_stale_review_matches():
         review,
         tracker,
         [FakeUpload("Sprint2-TC-021_EVD-01.jpg")],
-        metadata={"country": "NA", "device": "Mobile", "sprint": "Sprint 5"},
+        metadata={"country": "UG", "device": "Harmony", "sprint": "Sprint 5"},
         generated_at=datetime(2026, 5, 11, 10, 30, 0),
     )
 
@@ -279,13 +279,13 @@ def test_structured_export_places_number_only_bw_evidence_by_evidence_id():
         review,
         tracker,
         [FakeUpload("095.jpg")],
-        metadata={"country": "XX", "device": "Mobile", "sprint": "Sprint 3"},
+        metadata={"country": "BW", "device": "Harmony", "sprint": "Sprint 3"},
         generated_at=datetime(2026, 5, 11, 11, 0, 0),
     )
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         document_path = (
-            "generated_20260511_110000/UAT Evidence Pack/XX/Mobile/WP-3/"
+            "generated_20260511_110000/Digital Revive Mobile UAT/BW/Harmony/WP-3/"
             "Pay Credit Card Bill.docx"
         )
         assert document_path in archive.namelist()
@@ -296,4 +296,4 @@ def test_structured_export_places_number_only_bw_evidence_by_evidence_id():
     assert "EVD-95 - Sprint3-TC-095 - Pass" in text
     assert "095.jpg" in text
     assert "Test Case ID\nSprint3-TC-095" in table_text
-    assert "Country\nXX" in table_text
+    assert "Country\nBW" in table_text

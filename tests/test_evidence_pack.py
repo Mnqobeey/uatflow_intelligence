@@ -77,7 +77,7 @@ def test_builds_evidence_pack_review_from_sprint_number():
                 "status": ["Pass"],
             }
         ),
-        tester_name="Tester A",
+        tester_name="Thando",
     )
 
     review = build_evidence_pack_review([FakeUpload("evidence 9.jpg")], tracker, selected_sprint="Sprint 2")
@@ -93,28 +93,6 @@ def test_builds_evidence_pack_review_from_sprint_number():
     assert "Sprint-style evidence ID matched workbook row" in review.loc[0, "Match reason"]
     assert bool(review.loc[0, "Include"]) is True
     assert review.loc[0, "Suggested clean filename"].startswith("Sprint2-TC-009-Pass-Deposits")
-
-
-def test_evidence_pack_review_can_match_assigned_scope_when_dashboard_filters_exclude_case():
-    assigned_scope = normalize_tracker(
-        pd.DataFrame(
-            {
-                "test_case_id": ["Sprint2-TC-009", "Sprint2-TC-010"],
-                "feature": ["Deposits", "Transfers"],
-                "module": ["Credit Card", "Credit Card"],
-                "status": ["Pass", "Pass"],
-            }
-        ),
-        tester_name="Tester A",
-    )
-    filtered_scope = assigned_scope[assigned_scope["feature"] == "Transfers"].copy()
-
-    filtered_review = build_evidence_pack_review([FakeUpload("Sprint2-TC-009_EVD-01.jpg")], filtered_scope, selected_sprint="Sprint 2")
-    assigned_review = build_evidence_pack_review([FakeUpload("Sprint2-TC-009_EVD-01.jpg")], assigned_scope, selected_sprint="Sprint 2")
-
-    assert filtered_review.loc[0, "Match status"] == "Unmatched"
-    assert assigned_review.loc[0, "Match status"] == "Matched"
-    assert assigned_review.loc[0, "Workbook Test Case ID"] == "Sprint2-TC-009"
 
 
 def test_sprint_prefixed_evidence_does_not_cross_match_selected_sprint():
