@@ -49,13 +49,13 @@ def test_professional_sample_workbook_supports_thando_android_scope():
 
     raw_df = sheets["UG-Test Cases_Sprint_3"]
     mapped = apply_column_mapping(raw_df, infer_column_mapping(list(raw_df.columns)))
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
     assert "Android" in detect_available_channels(normalized)
-    assert suggest_channel_for_tester(normalized, "Thando") == "Android"
+    assert suggest_channel_for_tester(normalized, "Avery") == "Android"
 
-    channel_df = apply_channel_context(normalized, "Thando", "Android")
-    assigned = filter_assigned_cases(channel_df, "Thando")
+    channel_df = apply_channel_context(normalized, "Avery", "Android")
+    assigned = filter_assigned_cases(channel_df, "Avery")
     metrics = calculate_summary_metrics(assigned)
 
     assert len(assigned) > 0
@@ -71,8 +71,8 @@ def test_professional_sample_workbook_has_uneven_demo_charts():
 
     raw_df = sheets["UG-Test Cases_Sprint_3"]
     mapped = apply_column_mapping(raw_df, infer_column_mapping(list(raw_df.columns)))
-    normalized = normalize_tracker(mapped, tester_name="Thando")
-    assigned = filter_assigned_cases(apply_channel_context(normalized, "Thando", "Android"), "Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
+    assigned = filter_assigned_cases(apply_channel_context(normalized, "Avery", "Android"), "Avery")
 
     feature_counts = feature_count_dataframe(assigned)["Cases"].tolist()
     trend_counts = daily_execution_trend_dataframe(assigned).groupby("Label")["Cases"].sum().tolist()

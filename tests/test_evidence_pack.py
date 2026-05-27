@@ -77,7 +77,7 @@ def test_builds_evidence_pack_review_from_sprint_number():
                 "status": ["Pass"],
             }
         ),
-        tester_name="Thando",
+        tester_name="Avery",
     )
 
     review = build_evidence_pack_review([FakeUpload("evidence 9.jpg")], tracker, selected_sprint="Sprint 2")

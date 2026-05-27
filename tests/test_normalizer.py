@@ -66,13 +66,13 @@ def test_tester_specific_status_overrides_generic_status():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["No Run"],
-            "Thando": ["Pass"],
+            "Avery": ["Pass"],
             "Evidence Reference": ["proof.png"],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Pass"
 
@@ -82,13 +82,13 @@ def test_tester_specific_blank_falls_back_to_generic_status():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["Fail"],
-            "Thando": [""],
+            "Avery": [""],
             "Evidence Reference": [""],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Fail"
 
@@ -98,12 +98,12 @@ def test_tester_specific_blank_status_stays_unknown_when_generic_blank():
         {
             "Test Case ID": ["TC_001"],
             "Status": [""],
-            "Thando Status": [""],
+            "Avery Status": [""],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
     assert normalized.loc[0, "_selected_tester_status"] == "Unknown"
 
@@ -111,14 +111,14 @@ def test_tester_specific_blank_status_stays_unknown_when_generic_blank():
 def test_assignee_group_detects_nearby_status_column_for_tester():
     df = pd.DataFrame(
         {
-            "Harmony Assignee": ["Thando", "Sandeep"],
+            "Harmony Assignee": ["Avery", "Blake"],
             "Harmony Status": ["Fail", "Pass"],
             "Harmony Comments": ["Issue observed", "Verified"],
         }
     )
 
-    fields = detect_tester_field_columns(df, "Thando")
-    normalized = normalize_tracker(df, tester_name="Thando")
+    fields = detect_tester_field_columns(df, "Avery")
+    normalized = normalize_tracker(df, tester_name="Avery")
 
     assert fields["status"] == "Harmony Status"
     assert fields["remarks"] == "Harmony Comments"
@@ -134,7 +134,7 @@ def test_missing_evidence_only_applies_to_evidence_required_statuses():
         }
     )
 
-    normalized = normalize_tracker(df, tester_name="Thando")
+    normalized = normalize_tracker(df, tester_name="Avery")
 
     assert normalized["_missing_evidence"].tolist() == [False, False, False, False, False, False]
     assert normalized["_evidence_state"].tolist() == [
@@ -150,15 +150,15 @@ def test_missing_evidence_only_applies_to_evidence_required_statuses():
 def test_tester_not_present_does_not_fall_back_to_all_rows():
     df = pd.DataFrame(
         {
-            "Assignee": ["Sandeep", "Priya"],
+            "Assignee": ["Blake", "Morgan"],
             "Status": ["Pass", "Fail"],
             "Test Case ID": ["TC_001", "TC_002"],
         }
     )
     mapped = apply_column_mapping(df, infer_column_mapping(list(df.columns)))
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
-    assigned = filter_assigned_cases(normalized, "Thando")
+    assigned = filter_assigned_cases(normalized, "Avery")
 
     assert assigned.empty
     assert normalized["_is_assigned_to_selected_tester"].tolist() == [False, False]
@@ -169,18 +169,18 @@ def test_raw_values_are_preserved_after_mapping_and_normalization():
         {
             "Test Case ID": ["TC_001"],
             "Status": ["No Run"],
-            "Thando": ["Pass"],
+            "Avery": ["Pass"],
             "Evidence Reference": ["proof.png"],
         }
     )
     mapped = apply_column_mapping(raw, infer_column_mapping(list(raw.columns)))
 
-    normalized = normalize_tracker(mapped, tester_name="Thando")
+    normalized = normalize_tracker(mapped, tester_name="Avery")
 
     assert "Status" in normalized.columns
-    assert "Thando" in normalized.columns
+    assert "Avery" in normalized.columns
     assert normalized.loc[0, "Status"] == "No Run"
-    assert normalized.loc[0, "Thando"] == "Pass"
+    assert normalized.loc[0, "Avery"] == "Pass"
 
 
 def test_display_test_case_id_keeps_meaningful_workbook_value():
@@ -192,7 +192,7 @@ def test_display_test_case_id_keeps_meaningful_workbook_value():
         }
     )
 
-    normalized = normalize_tracker(df, tester_name="Thando")
+    normalized = normalize_tracker(df, tester_name="Avery")
 
     assert normalized.loc[0, "_normalized_tc_id"] == "TC_001"
     assert normalized.loc[0, "_display_tc_id"] == "TC_DR_Apply for credit card_001"
@@ -326,17 +326,17 @@ def test_harmony_channel_prefers_harmony_execution_date():
     df = normalize_tracker(
         pd.DataFrame(
             {
-                "Harmony Assignee": ["Thando"],
+                "Harmony Assignee": ["Avery"],
                 "Harmony Status": ["Pass"],
                 "Harmony Execution Date": ["29/04/2026"],
                 "Android Execution Date": ["23/04/2026"],
             }
         ),
-        tester_name="Thando",
+        tester_name="Avery",
     )
 
-    channel_df = apply_channel_context(df, tester_name="Thando", channel="Harmony")
-    fields = resolve_channel_fields(channel_df, "Harmony", "Thando")
+    channel_df = apply_channel_context(df, tester_name="Avery", channel="Harmony")
+    fields = resolve_channel_fields(channel_df, "Harmony", "Avery")
 
     assert fields["execution_date"] == "Harmony Execution Date"
     assert str(channel_df.loc[0, "_execution_day"]) == "2026-04-29"
@@ -346,18 +346,18 @@ def test_prepare_current_view_applies_manual_date_when_quick_range_is_all_dates(
     df = normalize_tracker(
         pd.DataFrame(
             {
-                "Assignee": ["Thando", "Thando"],
+                "Assignee": ["Avery", "Avery"],
                 "Status": ["Pass", "Fail"],
                 "Execution Date": ["17/04/2026", "20/04/2026"],
                 "Test Case ID": ["TC_001", "TC_002"],
             }
         ),
-        tester_name="Thando",
+        tester_name="Avery",
     )
 
     scope_df, filtered_df = prepare_current_view(
         df,
-        tester_name="Thando",
+        tester_name="Avery",
         channel="Generic",
         date_column="Execution Date",
         start_date="2026-04-20",

@@ -243,7 +243,7 @@ def _selected_sprint_number(metadata: dict[str, Any], tracker_df: pd.DataFrame) 
 
 
 def _business_folder_path(metadata: dict[str, Any], tracker_df: pd.DataFrame, review_df: pd.DataFrame) -> str:
-    project = _path_segment(metadata.get("project_folder") or metadata.get("project") or "Digital Revive Mobile UAT", "UAT")
+    project = _path_segment(metadata.get("project_folder") or metadata.get("project") or "Sample Mobile UAT", "UAT")
     country = _country_segment(metadata.get("country"))
     device = _device_segment(metadata.get("device") or metadata.get("channel"))
     work_package = _path_segment(_infer_work_package(metadata, tracker_df, review_df), "WP")

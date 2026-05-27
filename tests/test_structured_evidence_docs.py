@@ -79,15 +79,15 @@ def test_builds_clean_user_story_evidence_folder_by_feature():
             FakeUpload("Sprint3-TC-095_EVD-02.jpg"),
             FakeUpload("TC_DR_Change language_001_EVD-01.jpg"),
         ],
-        metadata={"tester_name": "Thando", "country": "UG", "device": "Harmony", "build_number": "1.0 H58"},
+        metadata={"tester_name": "Avery", "country": "UG", "device": "Harmony", "build_number": "1.0 H58"},
         generated_at=datetime(2026, 5, 8, 10, 48, 15),
     )
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
-        apply_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Apply for credit card.docx"
-        change_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Change language.docx"
-        logout_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-3/Logout & feedback.docx"
+        apply_docx = "generated_20260508_104815/Sample Mobile UAT/UG/Harmony/WP-3/Apply for credit card.docx"
+        change_docx = "generated_20260508_104815/Sample Mobile UAT/UG/Harmony/WP-3/Change language.docx"
+        logout_docx = "generated_20260508_104815/Sample Mobile UAT/UG/Harmony/WP-3/Logout & feedback.docx"
         assert apply_docx in names
         assert change_docx in names
         assert logout_docx not in names
@@ -105,7 +105,7 @@ def test_builds_clean_user_story_evidence_folder_by_feature():
     assert "Epic\nCredit Card" in table_text
     assert "Test Case ID\nSprint3-TC-095" in table_text
     assert "Country\nUG" in table_text
-    assert "User Details\nThando" in table_text
+    assert "User Details\nAvery" in table_text
     assert "Device\nHarmony" in table_text
     assert "Build Number\n1.0 H58" in table_text
 
@@ -133,8 +133,8 @@ def test_include_rows_without_screenshots_mode_adds_empty_sections():
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
-        assert "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-5/Change language.docx" in names
-        assert "generated_20260508_104815/Digital Revive Mobile UAT/UG/Harmony/WP-5/Logout & feedback.docx" in names
+        assert "generated_20260508_104815/Sample Mobile UAT/UG/Harmony/WP-5/Change language.docx" in names
+        assert "generated_20260508_104815/Sample Mobile UAT/UG/Harmony/WP-5/Logout & feedback.docx" in names
         assert not any(name.endswith(".csv") for name in names)
 
 
@@ -198,8 +198,8 @@ def test_zip_contains_only_matched_user_story_documents_without_csv_audits():
     with ZipFile(BytesIO(zip_bytes)) as archive:
         names = set(archive.namelist())
         assert not any(name.endswith(".csv") for name in names)
-        change_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Unspecified Device/WP-3/Change language.docx"
-        apply_docx = "generated_20260508_104815/Digital Revive Mobile UAT/UG/Unspecified Device/WP-3/Apply for credit card.docx"
+        change_docx = "generated_20260508_104815/Sample Mobile UAT/UG/Unspecified Device/WP-3/Change language.docx"
+        apply_docx = "generated_20260508_104815/Sample Mobile UAT/UG/Unspecified Device/WP-3/Apply for credit card.docx"
         assert change_docx in names
         assert apply_docx in names
         change_text = _doc_text(Document(BytesIO(archive.read(change_docx))))
@@ -285,7 +285,7 @@ def test_structured_export_places_number_only_bw_evidence_by_evidence_id():
 
     with ZipFile(BytesIO(zip_bytes)) as archive:
         document_path = (
-            "generated_20260511_110000/Digital Revive Mobile UAT/BW/Harmony/WP-3/"
+            "generated_20260511_110000/Sample Mobile UAT/BW/Harmony/WP-3/"
             "Pay Credit Card Bill.docx"
         )
         assert document_path in archive.namelist()

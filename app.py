@@ -475,7 +475,7 @@ try:
     with st.sidebar.form(key=f"scope-filter-form-{workbook_scope_key}"):
         pending_tester_name = st.text_input(
             "Tester name",
-            value=clean_text(st.session_state.get("scope_filter_tester", "Thando")) or "Thando",
+            value=clean_text(st.session_state.get("scope_filter_tester", "Avery")) or "Avery",
         )
         candidate_sheets = _rank_candidate_sheets_for_tester(sheets, pending_tester_name)
         pending_selected_sheet = st.selectbox(
@@ -582,7 +582,7 @@ try:
             clear_chart_filter()
             st.rerun()
 
-    tester_name = clean_text(st.session_state.get("scope_filter_tester", pending_tester_name)) or "Thando"
+    tester_name = clean_text(st.session_state.get("scope_filter_tester", pending_tester_name)) or "Avery"
     selected_sheet = clean_text(st.session_state.get("scope_filter_sheet", pending_selected_sheet)) or pending_selected_sheet
     if selected_sheet not in sheets:
         selected_sheet = pending_selected_sheet
@@ -1054,7 +1054,7 @@ if current_page == "Evidence Pack":
                         "country": evidence_country,
                         "device": evidence_device,
                         "build_number": evidence_build_number,
-                        "project_folder": "Digital Revive Mobile UAT",
+                        "project_folder": "Sample Mobile UAT",
                         "sprint": sprint_context,
                         "sheet_name": selected_sheet,
                         "scope": f"{selected_sheet} | {structured_export_scope} | {date_scope}",

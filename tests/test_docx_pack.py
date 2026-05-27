@@ -26,7 +26,7 @@ def test_builds_evidence_pack_docx_with_required_fields():
     docx_bytes = build_evidence_pack_docx(
         items,
         files=[],
-        metadata={"tester_name": "Thando", "country": "UG", "device": "Harmony", "scope": "Sprint 2"},
+        metadata={"tester_name": "Avery", "country": "UG", "device": "Harmony", "scope": "Sprint 2"},
     )
     document = Document(BytesIO(docx_bytes))
     text = "\n".join(paragraph.text for paragraph in document.paragraphs)

@@ -28,10 +28,10 @@ STATUSES = ["Pass", "Fail", "Blocked", "No Run", "Not Applicable", "Deferred"]
 PRIORITIES = ["P1", "P2", "P3", "P4"]
 DEVICES = ["WEB", "Android", "IOS", "Harmony"]
 USERS_BY_DEVICE = {
-    "WEB": ["Amina Ndlovu", "Kabelo Maseko", "Peter Dlamini"],
-    "Android": ["Thando Mokoena", "Letho Khumalo", "Musa Patel"],
-    "IOS": ["Sandeep Naidoo", "Priya Govender", "Letho Khumalo"],
-    "Harmony": ["Nomsa Dube", "Thando Mokoena", "Sandeep Naidoo"],
+    "WEB": ["Sky Tester", "River Tester", "Quinn Tester"],
+    "Android": ["Avery Tester", "Casey Tester", "Devon Tester"],
+    "IOS": ["Blake Tester", "Morgan Tester", "Casey Tester"],
+    "Harmony": ["Riley Tester", "Avery Tester", "Blake Tester"],
 }
 ALL_USERS = sorted({user for users in USERS_BY_DEVICE.values() for user in users})
 
@@ -187,9 +187,9 @@ def _status_for(sprint: int, row_number: int, device: str) -> str:
 
 def _assignee_for(sprint: int, row_number: int, device: str) -> str:
     if device == "Android":
-        return "Thando Mokoena"
+        return "Avery Tester"
     if device == "Harmony" and row_number in {2, 5, 8, 11}:
-        return "Thando Mokoena"
+        return "Avery Tester"
     users = USERS_BY_DEVICE[device]
     return users[(sprint + row_number + DEVICES.index(device)) % len(users)]
 
@@ -213,7 +213,7 @@ def _defect_for(status: str, sprint: int, row_number: int, device: str) -> str:
         return ""
     if (sprint + row_number + DEVICES.index(device)) % 3 == 0:
         return ""
-    return f"DR-UAT-{sprint}{row_number:03d}-{device[:2].upper()}"
+    return f"SAMPLE-UAT-{sprint}{row_number:03d}-{device[:2].upper()}"
 
 
 def _evidence_for(status: str, sprint: int, row_number: int, device: str) -> str:
@@ -234,7 +234,7 @@ def _execution_date_for(sprint: int, row_number: int, device: str, sprint_start:
 
 def _test_steps(epic: str, story: str, scenario: str) -> str:
     return (
-        f"1. Login to the Digital Revive UAT profile. "
+        f"1. Login to the Sample App UAT profile. "
         f"2. Navigate to {epic} > {story}. "
         f"3. Execute the scenario to {scenario}. "
         "4. Capture proof and record final result."
