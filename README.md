@@ -8,6 +8,8 @@
 
 A QA operations dashboard for teams that run user acceptance testing (UAT) from Excel trackers. It reads a tracker as it is, even with inconsistent headers, merged header rows or mixed date formats. It then shows progress, flags missing evidence and builds the daily report and evidence pack that testers usually put together by hand.
 
+**Live demo:** [uatflow-intelligence.streamlit.app](https://uatflow-intelligence.streamlit.app). Try it with the [sample tracker](https://github.com/Mnqobeey/uatflow_intelligence/raw/main/sample_data/sample_uat_tracker.xlsx), using tester **Avery** on platform **Android**. The app may take a few seconds to wake up.
+
 ## Why it exists
 
 Excel UAT trackers are everywhere, but no two look alike. Reporting on them means hours of filtering, cross-checking screenshots against test case IDs and rewriting status notes. UATFlow automates that reporting while leaving the tracker itself untouched.
